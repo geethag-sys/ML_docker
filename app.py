@@ -1,25 +1,27 @@
-from flask import Flask
-import os
+import streamlit as st
+from sklearn.datasets import load_iris
+from sklearn.ensemble import RandomForestClassifier
 
-app = Flask(__name__)
+st.title("🌸 Iris Flower Prediction")
 
-@app.route("/")
-def home():
-    return {
-        "message": "Hello from Docker in GitHub Codespaces!",
-        "status": "success"
-    }
+iris = load_iris()
 
-@app.route("/health")
-def health():
-    return {
-        "status": "healthy"
-    }
+model = RandomForestClassifier(random_state=42)
+model.fit(iris.data, iris.target)
 
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
+sepal_length = st.slider("Sepal Length", 4.0, 8.0, 5.0)
+sepal_width = st.slider("Sepal Width", 2.0, 4.5, 3.0)
+petal_length = st.slider("Petal Length", 1.0, 7.0, 4.0)
+petal_width = st.slider("Petal Width", 0.1, 2.5, 1.0)
 
-    app.run(
-        host="0.0.0.0",
-        port=port
+if st.button("Predict"):
+    prediction = model.predict([[
+        sepal_length,
+        sepal_width,
+        petal_length,
+        petal_width
+    ]])
+
+    st.success(
+        f"Predicted Flower: {iris.target_names[prediction[0]]}"
     )
